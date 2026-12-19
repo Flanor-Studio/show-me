@@ -168,7 +168,7 @@ export type SectionType = keyof typeof sections;
 
 export const sectionHelp = {
   article: "Explain findings with paragraphs, bullets, ordered steps, and callouts. Use sourceRefs to cite manifest sources.",
-  data: "Show typed rows as a table, category bars, or a time series using the lookup, compare, or trend intent.",
+  data: "Show typed rows as a table, category bars, or a time series using the lookup, compare, or trend intent. Auto-charts require exactly 2 columns: compare needs [text, number] with 3-12 unique rows; trend needs [date YYYY-MM-DD, number] with at least 3 non-null rows.",
   "acceptance-criteria": "Link requirements to a local path or a section title. Use check for a named test, or file and a one-based hunk number for a diff.",
   "image-compare": "Compare PNG, JPEG, GIF, WebP, or AVIF captures. Supply at least one side.",
   "video-compare": "Compare browser-playable MP4, WebM, or Ogg video with synced controls. Supply at least one side.",

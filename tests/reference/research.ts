@@ -36,5 +36,5 @@ export function renderResearchCitations(refs: string[] | undefined, sources: Man
     const label = href ? `<a href="${escape(href)}"${local ? " data-source" : ""}>${escape(title)}</a>` : escape(title);
     return `<li>${label}${location ? ` <code>${escape(location)}</code>` : ""}</li>`;
   });
-  return `<div class="research-citations"><p><strong>Sources</strong></p><ul>${citations.join("")}</ul></div>`;
+  return `<details class="research-citations"><summary>Sources (${citations.length})</summary><ul>${citations.join("")}</ul></details>`;
 }

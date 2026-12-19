@@ -22,7 +22,7 @@
 
 {{define "layout-options"}}<option value="unified"{{if eq . "unified"}} selected{{end}}>Unified</option><option value="split"{{if eq . "split"}} selected{{end}}>Split</option>{{end}}
 
-{{define "diff-tree"}}{{range .Folders}}<li class="tree-folder" data-diff-entry><details open>
+{{define "diff-tree"}}{{range .Folders}}<li class="tree-folder" data-diff-entry><details{{if le .Count 5}} open{{end}}>
           <summary><span class="folder-name">{{.Name}}/</span> <small>{{.Count}} {{if eq .Count 1}}file{{else}}files{{end}}{{if or .Additions .Deletions}} · +{{.Additions}} / -{{.Deletions}}{{end}}</small></summary>
           <ul>{{template "diff-tree" (diffArgs . $.Layout)}}</ul>
         </details></li>{{end}}
@@ -42,7 +42,6 @@
               {{with .Summary}}<span class="file-rationale-inline">{{.}}</span>{{end}}
             </summary>
             <div class="changed-file-body">
-              {{with .Summary}}<p class="file-rationale">{{.}}</p>{{end}}
               {{with .Source}}<p>{{template "open-original" (original . "Open original")}}</p>{{end}}
               {{template "patch" (patchArgs . $.Layout)}}
             </div>

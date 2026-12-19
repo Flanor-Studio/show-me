@@ -1,4 +1,4 @@
-Show typed rows as a table, category bars, or a time series using the lookup, compare, or trend intent.
+Show typed rows as a table, category bars, or a time series using the lookup, compare, or trend intent. Auto-charts require exactly 2 columns: compare needs [text, number] with 3-12 unique rows; trend needs [date YYYY-MM-DD, number] with at least 3 non-null rows.
 
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",

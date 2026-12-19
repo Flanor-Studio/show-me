@@ -9,7 +9,7 @@ export const escape = (value: string | number) => String(value).replace(/[&<>"']
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
 
 export const sectionTitles = {
-  article: "Overview",
+  article: "Context",
   data: "Data",
   "acceptance-criteria": "Acceptance criteria",
   "test-results": "Verification",
@@ -356,7 +356,7 @@ export function changedFileTree(
       .sort(([a], [b]) => a.localeCompare(b, "en"))
       .map(([name, child]) => {
         const delta = child.additions || child.deletions ? ` · +${child.additions} / -${child.deletions}` : "";
-        return `<li class="tree-folder" data-diff-entry><details open>
+        return `<li class="tree-folder" data-diff-entry><details${child.fileCount <= 5 ? " open" : ""}>
           <summary><span class="folder-name">${escape(name)}/</span> <small>${child.fileCount} ${child.fileCount === 1 ? "file" : "files"}${delta}</small></summary>
           <ul>${renderFolder(child)}</ul>
         </details></li>`;
@@ -400,7 +400,6 @@ export function changedFileTree(
               ${file.summary ? `<span class="file-rationale-inline">${escape(file.summary)}</span>` : ""}
             </summary>
             <div class="changed-file-body">
-              ${file.summary ? `<p class="file-rationale">${escape(file.summary)}</p>` : ""}
               ${original ? `<p>${original}</p>` : ""}
               ${patchHtml}
             </div>

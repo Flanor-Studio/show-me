@@ -57,7 +57,7 @@ blockquote p:last-child, .callout p:last-child, .card p:last-child { margin-bloc
 table { width: 100%; border-collapse: collapse; font-size: var(--small); background: var(--surface); }
 caption, figcaption { color: var(--muted); text-align: start; font: 400 var(--small)/1.5 var(--mono); margin-block-end: .5rem; }
 th, td { border: 1px solid var(--border); padding: .75rem; text-align: start; vertical-align: top; }
-thead th { background: var(--bg); color: var(--ink); font: 400 var(--small)/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+thead th { background: var(--bg); color: var(--ink); font: 600 var(--small)/1.4 var(--sans); letter-spacing: .02em; text-transform: uppercase; }
 tbody th { font-weight: 600; color: var(--ink); }
 tbody tr:hover { background: var(--fill); }
 .number { text-align: end; white-space: nowrap; font-family: var(--mono); font-variant-numeric: tabular-nums; }

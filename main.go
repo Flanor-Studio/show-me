@@ -13,7 +13,7 @@ import (
 	"strings"
 )
 
-var version = "0.6.0"
+var version = "0.7.0"
 
 //go:embed internal/manifest/sections/*.txt skills/show-me
 var cliFiles embed.FS

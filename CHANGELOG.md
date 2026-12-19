@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0
+
+- Added scannability rules and format-selection budgets to the `show-me` skill so reports lead with a short answer, favor visuals over prose, and hide secondary detail in disclosures.
+- Trimmed the research `sample.html` to model tighter layouts with collapsed methodology and history.
+- Documented `data` auto-chart shape rules (`compare` and `trend`) in `showme help data`.
+- Reordered session review sections so metrics, media comparisons, and diagrams appear before context, acceptance criteria, checks, and diffs.
+- Renamed the default `article` section title from `Overview` to `Context` to avoid duplicating the verdict strip heading.
+- Removed duplicate file rationales inside expanded diff bodies, collapsed diff folders with more than 5 files by default, and collapsed section source citations into `Sources (N)` disclosures.
+- Switched headings and table headers to semibold `Inter` while keeping `OpenMono` for code, metrics, paths, and labels, and tightened hero/section spacing.
+
 ## 0.6.0
 
 - Use a shared report layout with a contents rail, a session overview, and responsive light and dark themes.

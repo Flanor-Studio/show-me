@@ -5,4 +5,4 @@
   </table></div>
 </div>{{end}}
 
-{{define "research-citations"}}{{with .}}<div class="research-citations"><p><strong>Sources</strong></p><ul>{{range .}}<li>{{if .URL}}<a href="{{.URL}}"{{if .Local}} data-source{{end}}>{{.Title}}</a>{{else}}{{.Title}}{{end}}{{with .Location}} <code>{{.}}</code>{{end}}</li>{{end}}</ul></div>{{end}}{{end}}
+{{define "research-citations"}}{{with .}}<details class="research-citations"><summary>Sources ({{len .}})</summary><ul>{{range .}}<li>{{if .URL}}<a href="{{.URL}}"{{if .Local}} data-source{{end}}>{{.Title}}</a>{{else}}{{.Title}}{{end}}{{with .Location}} <code>{{.}}</code>{{end}}</li>{{end}}</ul></details>{{end}}{{end}}

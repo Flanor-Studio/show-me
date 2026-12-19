@@ -82,7 +82,7 @@ func dataURL(mime string, data []byte) string {
 }
 
 var sectionTitles = map[string]string{
-	"article": "Overview", "data": "Data", "test-results": "Verification", "metrics": "Measurements",
+	"article": "Context", "data": "Data", "test-results": "Verification", "metrics": "Measurements",
 	"acceptance-criteria": "Acceptance criteria",
 	"image-compare":       "Image comparison", "video-compare": "Video comparison", "audio-compare": "Audio comparison",
 	"diagram": "Diagram", "diagram-compare": "Architecture & flow comparison", "git-diff": "Changed files",
@@ -90,8 +90,9 @@ var sectionTitles = map[string]string{
 }
 
 var sectionOrder = map[string]int{
-	"article": 0, "data": 3, "acceptance-criteria": 1, "test-results": 2, "metrics": 3, "image-compare": 4, "video-compare": 4, "audio-compare": 4,
-	"diagram": 5, "diagram-compare": 5, "git-diff": 6, "file-tree": 7, "worktrees": 8,
+	"metrics": 1, "image-compare": 2, "video-compare": 2, "audio-compare": 2,
+	"diagram": 3, "diagram-compare": 3, "data": 4, "article": 5,
+	"acceptance-criteria": 6, "test-results": 7, "git-diff": 8, "file-tree": 9, "worktrees": 10,
 }
 
 type link struct{ Href, Title string }

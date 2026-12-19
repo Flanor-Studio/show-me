@@ -99,19 +99,19 @@ export type Report = {
 type Assets = { url: (path: string) => string; read: (path: string) => string };
 
 const sessionOrder: Record<Section["type"], number> = {
-  article: 0,
-  "acceptance-criteria": 1,
-  "test-results": 2,
-  metrics: 3,
-  data: 3,
-  "image-compare": 4,
-  "video-compare": 4,
-  "audio-compare": 4,
-  diagram: 5,
-  "diagram-compare": 5,
-  "git-diff": 6,
-  "file-tree": 7,
-  worktrees: 8,
+  metrics: 1,
+  "image-compare": 2,
+  "video-compare": 2,
+  "audio-compare": 2,
+  diagram: 3,
+  "diagram-compare": 3,
+  data: 4,
+  article: 5,
+  "acceptance-criteria": 6,
+  "test-results": 7,
+  "git-diff": 8,
+  "file-tree": 9,
+  worktrees: 10,
 };
 
 export function computeReportStats(sections: ResolvedSection[], session?: SessionMeta): ReportStats {

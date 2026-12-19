@@ -21,10 +21,10 @@ body { margin: 0; background: var(--bg); color: var(--text); font: var(--body)/1
 a { color: var(--link); text-underline-offset: .22em; }
 :focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 strong, b { color: var(--ink); font-weight: 600; }
-h1, h2, h3, h4 { color: var(--ink); font: 400 var(--section)/1.3 var(--mono); text-wrap: pretty; }
-h1 { font-size: clamp(2rem, 1.25rem + 2.6vw, 3.625rem); letter-spacing: -.04em; line-height: 1.1; }
+h1, h2, h3, h4 { color: var(--ink); font: 600 var(--section)/1.25 var(--sans); text-wrap: pretty; }
+h1 { font-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.625rem); letter-spacing: -.025em; line-height: 1.15; }
 h1, h2, h3, h4, p, summary { overflow-wrap: anywhere; }
-.section-title { -webkit-text-stroke: .2px currentColor; }
+.section-title { letter-spacing: -.015em; }
 .skip { position: fixed; inset: .4rem auto auto 1rem; z-index: 5; background: var(--surface); padding: .5rem; }
 .skip:not(:focus) { clip-path: inset(50%); }
 
@@ -49,7 +49,7 @@ h1, h2, h3, h4, p, summary { overflow-wrap: anywhere; }
 :root[data-theme="dark"] .wordmark img { filter: invert(1); }
 .report-frame { max-inline-size: var(--frame); margin-inline: auto; min-inline-size: 0; }
 .report-intro {
-  position: relative; padding: clamp(2rem, 5vw, 4.5rem) var(--inset) clamp(1.75rem, 3.5vw, 3rem);
+  position: relative; padding: clamp(1.5rem, 3.5vw, 2.75rem) var(--inset) clamp(1.25rem, 2.5vw, 2rem);
   border-block-end: 1px solid var(--border);
 }
 /* Keep the pattern at the edge, clear of the text. */
@@ -71,7 +71,7 @@ h1, h2, h3, h4, p, summary { overflow-wrap: anywhere; }
 .report-layout:has(> .contents > details:not([open])) { grid-template-columns: minmax(0, 1fr) 3rem; }
 .report-layout:not(:has(> .contents)) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "content"; }
 .report-content { grid-area: content; min-inline-size: 0; padding: 0 var(--inset) 4rem; }
-.report-content > section { padding-block: 1.75rem 2rem; }
+.report-content > section { padding-block: 1.25rem 1.5rem; }
 .report-content > section + section { border-block-start: 1px solid var(--border); }
 .report-content > section:target > .section-title { color: var(--link); }
 

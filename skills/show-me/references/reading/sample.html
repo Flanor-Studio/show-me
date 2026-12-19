@@ -37,7 +37,7 @@
   <main class="report-frame" id="report" tabindex="-1">
     <header class="report-intro">
       <h1>Handbook search pilot</h1>
-      <p>Pilot keyword search with one team. Semantic search found useful results for three more queries, and a larger evaluation would show how often that advantage holds.</p>
+      <p>Semantic search hit 3 more queries than keyword (21 vs. 18 of 24). Pilot keyword first; test semantic on paraphrased questions.</p>
     </header>
     <div class="report-layout">
       <aside class="contents">
@@ -45,22 +45,21 @@
           <summary>Contents</summary>
           <nav aria-label="Report contents"><ul>
             <li><a href="#results">Results</a></li>
-            <li><a href="#method">Method and limitations</a></li>
             <li><a href="#plan">Pilot plan</a></li>
+            <li><a href="#method">Method &amp; limits</a></li>
           </ul></nav>
         </details>
       </aside>
       <article class="report-content">
         <section id="results">
           <h2 class="section-title">Results</h2>
-          <p>Each approach ran against the same handbook snapshot. A hit means that at least one useful page appeared in the first five results. <a href="#method">See how we scored a hit.</a></p>
           <dl class="report-facts">
             <div><dt>Queries</dt><dd>24</dd></div>
             <div><dt>Approaches</dt><dd>3</dd></div>
             <div><dt>Reviewers</dt><dd>1</dd></div>
           </dl>
           <figure class="results">
-            <figcaption>Queries with a useful result in the top five</figcaption>
+            <figcaption>Useful result in top five (of 24 queries)</figcaption>
             <ol>
               <li><span id="semantic">Semantic search</span><meter aria-labelledby="semantic" max="24" value="21"></meter><span class="number">21 / 24</span></li>
               <li><span id="keyword">Keyword search</span><meter aria-labelledby="keyword" max="24" value="18"></meter><span class="number">18 / 24</span></li>
@@ -69,77 +68,61 @@
           </figure>
           <div class="table-scroll" role="region" aria-label="Operational trade-offs table" tabindex="0">
             <table>
-              <caption>Operational trade-offs</caption>
+              <caption>Trade-offs</caption>
               <thead><tr><th scope="col">Approach</th><th scope="col" class="number">Hit rate</th><th scope="col">Best fit</th><th scope="col">Open question</th></tr></thead>
               <tbody>
-                <tr><th scope="row">Semantic search</th><td class="number">87.5%</td><td>Paraphrased requests</td><td>How often does it surface outdated policies?</td></tr>
-                <tr><th scope="row">Keyword search</th><td class="number">75%</td><td>Known policy and form names</td><td>Which synonyms cover the most misses?</td></tr>
-                <tr><th scope="row">Curated links</th><td class="number">50%</td><td>Common tasks with a stable destination</td><td>Who maintains the list?</td></tr>
+                <tr><th scope="row">Semantic</th><td class="number">87.5%</td><td>Paraphrased requests</td><td>Stale policy rate?</td></tr>
+                <tr><th scope="row">Keyword</th><td class="number">75.0%</td><td>Known policy names</td><td>Top missing synonyms?</td></tr>
+                <tr><th scope="row">Curated</th><td class="number">50.0%</td><td>Stable common tasks</td><td>List owner?</td></tr>
               </tbody>
             </table>
           </div>
-
-          <div class="cards">
-            <div class="card">
-              <h3>Known names</h3>
-              <p>Queries like “expense policy” and “VPN setup” found the intended pages.</p>
-            </div>
-            <div class="card">
-              <h3>Paraphrases</h3>
-              <p>“Can I buy an extra monitor?” missed the equipment allowance page in keyword search.</p>
-            </div>
-          </div>
-          <blockquote>
-            <p>“I know what I need to do, but I don’t know what we call the form.”</p>
-            <footer class="meta">Simulated pilot participant</footer>
-          </blockquote>
-        </section>
-
-        <section id="method">
-          <h2 class="section-title">Method and limitations</h2>
-          <p>One reviewer inspected the top five results per query. The numbers describe this sample. A larger set of employee searches is needed to estimate performance beyond the pilot.</p>
-          <h3>What counted as a hit</h3>
           <ul>
-            <li><strong>Relevant page</strong> The page answers the question directly.</li>
-            <li><strong>Accessible result</strong> The reader has permission to open it.</li>
+            <li><strong>Known names</strong> “expense policy” and “VPN setup” matched directly.</li>
+            <li><strong>Paraphrases</strong> “Can I buy an extra monitor?” missed equipment allowance in keyword search.</li>
           </ul>
-          <div class="callout" data-tone="caution">
-            <strong class="label">Access control</strong>
-            <p>Test restricted material with accounts at different permission levels before expanding the pilot.</p>
-          </div>
-          <details class="disclosure">
-            <summary>Example scoring record</summary>
-            <figure class="code-frame">
-              <figcaption>JSON</figcaption>
-              <pre tabindex="0"><code>{
-    <span class="code-key">"query"</span>: <span class="code-string">"Can I buy an extra monitor?"</span>,
-    <span class="code-key">"expected_page"</span>: <span class="code-string">"Equipment allowance"</span>,
-    <span class="code-key">"top_5_hit"</span>: false
-  }</code></pre>
-            </figure>
-            <p>A general purchasing guide scored as a miss because it omitted the equipment allowance.</p>
-          </details>
-          <h3>Keyword search by snapshot</h3>
-          <ol class="timeline" role="list">
-            <li><time class="meta" datetime="2026-04-06">Apr 06</time><span><strong>14 / 24</strong> useful results in the top five.</span></li>
-            <li><time class="meta" datetime="2026-04-13">Apr 13</time><span><strong>16 / 24</strong> after adding common synonyms.</span></li>
-            <li><time class="meta" datetime="2026-04-20">Apr 20</time><span>Run unavailable.</span></li>
-            <li><time class="meta" datetime="2026-04-27">Apr 27</time><span><strong>18 / 24</strong> in the comparison snapshot.</span></li>
-          </ol>
         </section>
 
         <section id="plan">
           <h2 class="section-title">Pilot plan</h2>
           <ol>
-            <li>Freeze a handbook snapshot and record page permissions.</li>
-            <li>Collect recent support questions. Tag each as an exact term or a paraphrase.</li>
-            <li>Run all three approaches on the same questions.</li>
-            <li>Review misses and record which document would have answered each question.</li>
+            <li><strong>Freeze snapshot</strong> and record page permissions.</li>
+            <li><strong>Tag queries</strong> as exact term or paraphrase.</li>
+            <li><strong>Compare all three</strong> on the same set; log misses.</li>
           </ol>
-          <div class="callout" data-tone="tip">
-            <strong class="label">Decision</strong>
-            <p>Keep curated links for common tasks during the keyword pilot. Revisit semantic search once the team has more examples of paraphrased questions.</p>
+          <div class="callout" data-tone="caution">
+            <strong class="label">Risk</strong>
+            <p>Verify restricted pages with different permission levels before expanding.</p>
           </div>
+        </section>
+
+        <section id="method">
+          <h2 class="section-title">Method &amp; limits</h2>
+          <p>One reviewer checked the top five results per query against one snapshot. Larger samples are needed beyond this pilot.</p>
+          <details class="disclosure">
+            <summary>Scoring criteria &amp; example record</summary>
+            <ul>
+              <li><strong>Relevant</strong> Answers the question directly.</li>
+              <li><strong>Accessible</strong> Reader has permission to open it.</li>
+            </ul>
+            <figure class="code-frame">
+              <figcaption>JSON</figcaption>
+              <pre tabindex="0"><code>{
+  <span class="code-key">"query"</span>: <span class="code-string">"Can I buy an extra monitor?"</span>,
+  <span class="code-key">"expected_page"</span>: <span class="code-string">"Equipment allowance"</span>,
+  <span class="code-key">"top_5_hit"</span>: false
+}</code></pre>
+            </figure>
+          </details>
+          <details class="disclosure">
+            <summary>Keyword history (4 snapshots)</summary>
+            <ol class="timeline" role="list">
+              <li><time class="meta" datetime="2026-04-06">Apr 06</time><span><strong>14 / 24</strong> baseline.</span></li>
+              <li><time class="meta" datetime="2026-04-13">Apr 13</time><span><strong>16 / 24</strong> after common synonyms.</span></li>
+              <li><time class="meta" datetime="2026-04-20">Apr 20</time><span>Run unavailable.</span></li>
+              <li><time class="meta" datetime="2026-04-27">Apr 27</time><span><strong>18 / 24</strong> comparison snapshot.</span></li>
+            </ol>
+          </details>
         </section>
       </article>
     </div>

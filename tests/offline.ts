@@ -167,7 +167,7 @@ try {
     expect(getComputedStyle(wordmark).filter === "invert(1)", "dark wordmark uses white pixels");
     await document.fonts.ready;
     expect(getComputedStyle(document.body).backgroundColor === "rgb(12, 12, 12)", "dark evidence palette");
-    expect(getComputedStyle(find("h1")).fontFamily.startsWith("OpenMono"), "dark report headings use OpenMono");
+    expect(getComputedStyle(find("h1")).fontFamily.startsWith("Inter"), "dark report headings use Inter");
     expect(getComputedStyle(document.body).fontFamily.startsWith("Inter"), "dark report prose uses Inter");
     expect([...document.fonts].filter(font => font.status === "loaded").some(font => font.family === "OpenMono"), "OpenMono loads offline");
     expect(find("#overview .report-facts dt").textContent === "Verdict", "overview pairs labels with status and measured values");
