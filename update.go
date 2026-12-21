@@ -37,16 +37,30 @@ func updateCommand(current string) error {
 	}
 	const repo = "Fl4nor/show-me"
 	client := &http.Client{Timeout: 2 * time.Minute}
-	message, err := updateRelease(client, "https://api.github.com/repos/"+repo+"/releases/latest",
-		"https://github.com/"+repo+"/releases/download", path, current)
+	sp := ui.StartSpinner("Checking for latest showme release…")
+	message, err := updateReleaseWithProgress(client, "https://api.github.com/repos/"+repo+"/releases/latest",
+		"https://github.com/"+repo+"/releases/download", path, current, sp.Update)
 	if err != nil {
+		sp.Fail("Update failed", err.Error())
 		return err
 	}
-	fmt.Println(message)
+	sp.Done(message, "")
+	if !ui.showLogs() {
+		fmt.Fprintln(ui.out, message)
+	}
 	return nil
 }
 
 func updateRelease(client *http.Client, latestURL, downloadURL, path, current string) (string, error) {
+	return updateReleaseWithProgress(client, latestURL, downloadURL, path, current, nil)
+}
+
+func updateReleaseWithProgress(client *http.Client, latestURL, downloadURL, path, current string, progress func(string)) (string, error) {
+	step := func(msg string) {
+		if progress != nil {
+			progress(msg)
+		}
+	}
 	arch := runtime.GOARCH
 	switch arch {
 	case "amd64":
@@ -61,6 +75,7 @@ func updateRelease(client *http.Client, latestURL, downloadURL, path, current st
 	}
 	asset := "showme-" + runtime.GOOS + "-" + arch + extension
 
+	step("Fetching latest release metadata…")
 	data, err := fetchUpdate(client, latestURL, 1<<20)
 	if err != nil {
 		return "", err
@@ -85,6 +100,7 @@ func updateRelease(client *http.Client, latestURL, downloadURL, path, current st
 	}
 
 	base := downloadURL + "/" + release.Tag + "/"
+	step("Fetching SHA-256 checksums for " + release.Tag + "…")
 	checksums, err := fetchUpdate(client, base+"checksums.txt", 64<<10)
 	if err != nil {
 		return "", err
@@ -100,18 +116,22 @@ func updateRelease(client *http.Client, latestURL, downloadURL, path, current st
 	if expected == "" {
 		return "", fmt.Errorf("missing checksum for %s", asset)
 	}
+	step("Downloading " + asset + "…")
 	archive, err := fetchUpdate(client, base+asset, updateSizeLimit)
 	if err != nil {
 		return "", err
 	}
+	step("Verifying SHA-256 checksum (" + formatBytes(int64(len(archive))) + ")…")
 	if !strings.EqualFold(expected, fmt.Sprintf("%x", sha256.Sum256(archive))) {
 		return "", fmt.Errorf("checksum mismatch for %s", asset)
 	}
+	step("Extracting " + asset + "…")
 	binary, err := unpackUpdate(archive, name)
 	if err != nil {
 		return "", fmt.Errorf("extract %s: %w", asset, err)
 	}
 
+	step("Installing showme " + latest + "…")
 	err = locked(path+".update.lock", func() error {
 		actual, err := os.Stat(path)
 		if err != nil {

@@ -109,10 +109,29 @@ var mimeByKind = map[string]map[string]string{
 
 var slugRuns = regexp.MustCompile(`[^a-z0-9]+`)
 
-func collectReport(data any, input string, source []byte, cwd string, portable bool) (string, error) {
+type reportOutput struct {
+	Path         string
+	PortablePath string
+	Title        string
+	Verdict      string
+	Sections     int
+	Assets       int
+	FilesChanged int
+	Additions    int
+	Deletions    int
+}
+
+func collectReport(data any, input string, source []byte, cwd string, portable bool, progress func(string)) (reportOutput, error) {
+	var empty reportOutput
+	step := func(msg string) {
+		if progress != nil {
+			progress(msg)
+		}
+	}
+	step("Validating manifest…")
 	manifest, err := parseManifest(data)
 	if err != nil {
-		return "", err
+		return empty, err
 	}
 	created := time.Now().UTC().Format(timestampLayout)
 	title := manifest.text("title")
@@ -124,16 +143,16 @@ func collectReport(data any, input string, source []byte, cwd string, portable b
 	root := filepath.Join(cwd, ".showme")
 	reports := filepath.Join(root, "reports")
 	if err := os.MkdirAll(reports, 0755); err != nil {
-		return "", err
+		return empty, err
 	}
 	prefix := created[:10] + "-" + slug + "-"
 	stage, err := os.MkdirTemp(root, ".stage-"+prefix)
 	if err != nil {
-		return "", err
+		return empty, err
 	}
 	defer os.RemoveAll(stage)
 	if err := os.Mkdir(filepath.Join(stage, "assets"), 0755); err != nil {
-		return "", err
+		return empty, err
 	}
 
 	result := report{
@@ -151,10 +170,13 @@ func collectReport(data any, input string, source []byte, cwd string, portable b
 	if input != "" {
 		result.Base = filepath.Dir(input)
 	}
-	for _, spec := range manifest.list("sections") {
-		section, err := resolveSection(spec.(object), result.Base, cwd, result.Git, &store, &graphics)
+	sectionSpecs := manifest.list("sections")
+	for i, spec := range sectionSpecs {
+		obj := spec.(object)
+		step(fmt.Sprintf("Collecting evidence (%d/%d): %s…", i+1, len(sectionSpecs), obj.text("type")))
+		section, err := resolveSection(obj, result.Base, cwd, result.Git, &store, &graphics)
 		if err != nil {
-			return "", err
+			return empty, err
 		}
 		result.Sections = append(result.Sections, section)
 	}
@@ -167,29 +189,32 @@ func collectReport(data any, input string, source []byte, cwd string, portable b
 	if input == "" {
 		source, err = marshal(manifest)
 		if err != nil {
-			return "", err
+			return empty, err
 		}
 	}
 	meta, err := marshal(result.metadata)
 	if err != nil {
-		return "", err
+		return empty, err
 	}
 	if err := os.WriteFile(filepath.Join(stage, manifestName), source, 0644); err != nil {
-		return "", err
+		return empty, err
 	}
 	if err := os.WriteFile(filepath.Join(stage, "metadata.json"), meta, 0644); err != nil {
-		return "", err
+		return empty, err
 	}
+	step("Rendering HTML report…")
 	if err := renderReport(result, stage, "index.html", false); err != nil {
-		return "", err
+		return empty, err
 	}
 	if portable {
+		step("Writing portable bundle…")
 		if err := renderReport(result, stage, "portable.html", true); err != nil {
-			return "", err
+			return empty, err
 		}
 	}
 
 	directory := filepath.Join(reports, strings.TrimPrefix(filepath.Base(stage), ".stage-"))
+	step("Publishing report and refreshing hub…")
 	err = locked(filepath.Join(root, ".publish.lock"), func() error {
 		if _, err := os.Lstat(directory); !errors.Is(err, os.ErrNotExist) {
 			if err == nil {
@@ -200,15 +225,28 @@ func collectReport(data any, input string, source []byte, cwd string, portable b
 		if err := os.Rename(stage, directory); err != nil {
 			return err
 		}
-		if err := refreshHub(root); err != nil {
+		if _, err := refreshHub(root); err != nil {
 			return errors.Join(err, os.RemoveAll(directory))
 		}
 		return nil
 	})
 	if err != nil {
-		return "", err
+		return empty, err
 	}
-	return filepath.Join(directory, "index.html"), nil
+	out := reportOutput{
+		Path:         filepath.Join(directory, "index.html"),
+		Title:        result.Title,
+		Verdict:      result.Stats.Verdict,
+		Sections:     len(result.Sections),
+		Assets:       len(result.Assets),
+		FilesChanged: result.Stats.FilesChanged,
+		Additions:    result.Stats.Additions,
+		Deletions:    result.Stats.Deletions,
+	}
+	if portable {
+		out.PortablePath = filepath.Join(directory, "portable.html")
+	}
+	return out, nil
 }
 
 type evidenceStore struct {

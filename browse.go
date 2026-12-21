@@ -17,7 +17,7 @@ import (
 )
 
 type reportListItem struct {
-	title, detail, summary, search, path string
+	title, detail, summary, search, path, verdict string
 }
 
 func (r reportListItem) Title() string       { return r.title }
@@ -54,20 +54,25 @@ func browseReports(root string, asJSON bool) error {
 				Branch: entry.Branch, Verdict: entry.Stats.Verdict, Path: entry.path,
 			})
 		}
-		return json.NewEncoder(os.Stdout).Encode(reports)
+		return json.NewEncoder(ui.out).Encode(reports)
 	}
 	if len(entries) == 0 {
-		_, err := fmt.Fprintln(os.Stdout, "No reports yet. Run showme render <report.yaml> to create one.")
+		msg := "No reports yet. Run showme render <report.yaml> to create one."
+		if ui.stdoutColor() {
+			msg = ui.styles.info.Render(ui.icons.info) + " " + msg
+		}
+		_, err := fmt.Fprintln(ui.outWriter(), msg)
 		return err
 	}
 	if !term.IsTerminal(os.Stdin.Fd()) || !term.IsTerminal(os.Stdout.Fd()) {
 		return errors.New("showme browse requires an interactive terminal. Use showme browse --json for report data")
 	}
-	_, err = tea.NewProgram(newReportBrowser(entries)).Run()
+	_, err = tea.NewProgram(newReportBrowser(root, entries)).Run()
 	return err
 }
 
 type reportBrowser struct {
+	root    string
 	reports list.Model
 	preview viewport.Model
 	shown   string
@@ -77,8 +82,12 @@ type reportBrowser struct {
 }
 
 type reportOpened struct{ err error }
+type hubRefreshed struct {
+	entries []hubEntry
+	err     error
+}
 
-func newReportBrowser(entries []hubEntry) reportBrowser {
+func buildReportListItems(entries []hubEntry) []list.Item {
 	items := make([]list.Item, 0, len(entries))
 	for _, entry := range entries {
 		date, _, _ := strings.Cut(entry.CreatedAt, "T")
@@ -89,18 +98,36 @@ func newReportBrowser(entries []hubEntry) reportBrowser {
 			summary: strings.TrimSpace(terminalText(entry.Summary)),
 			search:  terminalText(entry.Search),
 			path:    entry.path,
+			verdict: strings.TrimSpace(terminalText(entry.Stats.Verdict)),
 		})
 	}
+	return items
+}
+
+func newReportBrowser(root string, entries []hubEntry) reportBrowser {
 	delegate := list.NewDefaultDelegate()
 	delegate.SetSpacing(0)
-	reports := list.New(items, delegate, 0, 0)
+	delegate.Styles.SelectedTitle = delegate.Styles.SelectedTitle.
+		Foreground(lipgloss.Color("#38BDF8")).
+		BorderLeftForeground(lipgloss.Color("#38BDF8"))
+	delegate.Styles.SelectedDesc = delegate.Styles.SelectedDesc.
+		Foreground(lipgloss.Color("#94A3B8")).
+		BorderLeftForeground(lipgloss.Color("#38BDF8"))
+
+	reports := list.New(buildReportListItems(entries), delegate, 0, 0)
 	reports.Title = "Show Me Reports"
+	reports.Styles.Title = lipgloss.NewStyle().
+		Bold(true).
+		Foreground(lipgloss.Color("#0F172A")).
+		Background(lipgloss.Color("#38BDF8")).
+		Padding(0, 1)
 	reports.SetStatusBarItemName("report", "reports")
 	reports.SetShowHelp(false)
 	reports.DisableQuitKeybindings()
+
 	preview := viewport.New()
 	preview.SoftWrap = true
-	return reportBrowser{reports: reports, preview: preview}
+	return reportBrowser{root: root, reports: reports, preview: preview}
 }
 
 func (m reportBrowser) Init() tea.Cmd { return nil }
@@ -117,6 +144,14 @@ func (m reportBrowser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if msg.err != nil {
 			m.status = "Could not open report: " + terminalText(msg.err.Error())
 		}
+	case hubRefreshed:
+		if msg.err != nil {
+			m.status = "Refresh failed: " + terminalText(msg.err.Error())
+		} else {
+			m.reports.SetItems(buildReportListItems(msg.entries))
+			m.shown = ""
+			m.status = fmt.Sprintf("Refreshed (%d reports)", len(msg.entries))
+		}
 	case tea.KeyPressMsg:
 		if msg.Keystroke() == "ctrl+c" {
 			return m, tea.Quit
@@ -125,12 +160,22 @@ func (m reportBrowser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			switch msg.Keystroke() {
 			case "q":
 				return m, tea.Quit
-			case "pgup":
+			case "pgup", "K":
 				m.preview.PageUp()
 				return m, nil
-			case "pgdown":
+			case "pgdown", "J":
 				m.preview.PageDown()
 				return m, nil
+			case "r":
+				m.status = "Refreshing hub…"
+				root := m.root
+				return m, func() tea.Msg {
+					if _, _, err := rebuildHub(root); err != nil {
+						return hubRefreshed{err: err}
+					}
+					entries, err := loadReportEntries(root)
+					return hubRefreshed{entries: entries, err: err}
+				}
 			case "enter":
 				if item, ok := m.reports.SelectedItem().(reportListItem); ok {
 					m.status = "Opening report…"
@@ -150,6 +195,9 @@ func (m reportBrowser) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		case summary == "":
 			summary = "This report has no summary."
 		}
+		if item.path != "" {
+			summary += "\n\n" + lipgloss.NewStyle().Foreground(lipgloss.Color("#7DD3FC")).Render(item.path)
+		}
 		m.preview.SetContent(summary)
 		m.preview.GotoTop()
 		m.shown = item.path
@@ -167,15 +215,35 @@ func (m reportBrowser) View() tea.View {
 		view.SetContent(ansi.Truncate("Resize terminal · Ctrl+C quit", m.width, "…"))
 		return view
 	}
-	help := "↑/↓ select  / filter  Esc clear  PgUp/PgDn preview  Enter open  q quit"
+	help := "↑/↓ select  / filter  Esc clear  PgUp/PgDn preview  r refresh  Enter open  q quit"
 	if m.reports.SettingFilter() {
 		help = "Enter apply filter   Esc cancel"
 	}
-	heading := strings.Join(nonempty("Summary", m.status), " · ")
-	heading = lipgloss.NewStyle().Bold(true).Render(ansi.Truncate(heading, m.preview.Width(), "…"))
-	panel := lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).Padding(0, 1).
+	item, _ := m.reports.SelectedItem().(reportListItem)
+	parts := []string{"Summary"}
+	if item.verdict != "" {
+		parts = append(parts, strings.ToUpper(item.verdict))
+	}
+	if m.status != "" {
+		parts = append(parts, m.status)
+	}
+	headingText := ansi.Truncate(strings.Join(parts, " · "), m.preview.Width(), "…")
+	headingStyle := lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#A78BFA"))
+	switch strings.ToLower(item.verdict) {
+	case "verified":
+		headingStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#34D399"))
+	case "failed":
+		headingStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FB7185"))
+	case "partial":
+		headingStyle = lipgloss.NewStyle().Bold(true).Foreground(lipgloss.Color("#FBBF24"))
+	}
+	heading := headingStyle.Render(headingText)
+	panel := lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		BorderForeground(lipgloss.Color("#475569")).
+		Padding(0, 1).
 		Render(heading + "\n" + m.preview.View())
-	view.SetContent(lipgloss.JoinVertical(lipgloss.Left, m.reports.View(), panel,
-		ansi.Truncate(help, m.width, "…")))
+	helpLine := lipgloss.NewStyle().Foreground(lipgloss.Color("#94A3B8")).Render(ansi.Truncate(help, m.width, "…"))
+	view.SetContent(lipgloss.JoinVertical(lipgloss.Left, m.reports.View(), panel, helpLine))
 	return view
 }

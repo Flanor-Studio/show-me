@@ -127,7 +127,7 @@ INSTALLED="${INSTALL_DIR}/${BIN_NAME}"
 INSTALLED_VERSION="$("$INSTALLED" --version)"
 echo "Installed showme ${INSTALLED_VERSION} to ${INSTALLED}"
 HAS_SKILL=false
-for SKILLS_DIR in .agents .claude .config/opencode .cursor .gemini .copilot; do
+for SKILLS_DIR in .agents .claude .config/opencode .gemini/config .cursor .gemini .copilot; do
   SKILL_DIR="$HOME/$SKILLS_DIR/skills/show-me"
   if [ -f "$SKILL_DIR/SKILL.md" ]; then
     "$INSTALLED" install-skill --dir "$SKILL_DIR"

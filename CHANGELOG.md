@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0
+
+- Added dynamic shell tab completion for bash, zsh, fish, and PowerShell via `showme completion [shell] [--install]` and `showme __complete` (completing commands, flags, git refs, skill agents, manifest sections, report paths, and file types).
+- Added Antigravity agent skill support (`antigravity` / `agy`, installing globally to `~/.gemini/config/skills/show-me` and per-project to `.agents/skills/show-me`), flexible `showme skill --install` / `-i` syntax (including multi-agent installs and an interactive TTY multi-select picker), `showme skill status [--json]`, and `showme skill uninstall`.
+- Added TrueColor terminal styling and modern terminal support (including Ghostty) with automatic color profile detection, `NO_COLOR`/`FORCE_COLOR`/`--color`/`--no-color` handling, OSC 8 clickable hyperlinks, and OSC 9;4 progress indicators while keeping piped/non-TTY output plain and script-safe.
+- Added structured, color-coded progress spinners and command logs on stderr (controlled via `--quiet`/`-q` and `--verbose`/`-v`), the `showme refresh` alias for `hub`, colored HTTP request logs and graceful Ctrl+C shutdown in `showme view`, and step-by-step progress in `showme update`.
+- Added `showme doctor [--json]`, `showme version --json`, grouped colorized `--help` with examples, short flags across subcommands, fuzzy "Did you mean...?" suggestions for typos, and live hub refresh (`r`) with color-coded verdict badges in `showme browse`.
+- Updated `install.sh` and `install.ps1` to auto-refresh installed Antigravity skills on upgrade.
+
 ## 0.7.0
 
 - Added scannability rules and format-selection budgets to the `show-me` skill so reports lead with a short answer, favor visuals over prose, and hide secondary detail in disclosures.

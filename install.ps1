@@ -111,7 +111,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw "Could not run $TargetPath" }
   Write-Host "Installed showme $InstalledVersion to $TargetPath"
   $HasSkill = $false
-  foreach ($SkillsDir in @(".agents", ".claude", ".config/opencode", ".cursor", ".gemini", ".copilot")) {
+  foreach ($SkillsDir in @(".agents", ".claude", ".config/opencode", ".gemini/config", ".cursor", ".gemini", ".copilot")) {
     $SkillDir = Join-Path $UserHome "$SkillsDir/skills/show-me"
     if (Test-Path -LiteralPath (Join-Path $SkillDir "SKILL.md") -PathType Leaf) {
       & $TargetPath install-skill --dir $SkillDir

@@ -109,7 +109,7 @@ jobs:
           fi
           size=$(wc -c < "dist/$asset")
           echo "$asset: $size bytes"
-          test "$size" -le 7000000
+          test "$size" -le 7500000
           echo "asset=dist/$asset" >> "$GITHUB_OUTPUT"
       - name: Test PowerShell installer
         if: matrix.os == 'windows'

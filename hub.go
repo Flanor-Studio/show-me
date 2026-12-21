@@ -16,9 +16,14 @@ type hubEntry struct {
 	path                 string
 }
 
-func rebuildHub(root string) (string, error) {
-	err := locked(filepath.Join(root, ".publish.lock"), func() error { return refreshHub(root) })
-	return filepath.Join(root, "index.html"), err
+func rebuildHub(root string) (string, int, error) {
+	var count int
+	err := locked(filepath.Join(root, ".publish.lock"), func() error {
+		var err error
+		count, err = refreshHub(root)
+		return err
+	})
+	return filepath.Join(root, "index.html"), count, err
 }
 
 func loadReportEntries(root string) ([]hubEntry, error) {
@@ -62,21 +67,21 @@ func loadReportEntries(root string) ([]hubEntry, error) {
 	return entries, nil
 }
 
-func refreshHub(root string) error {
+func refreshHub(root string) (int, error) {
 	entries, err := loadReportEntries(root)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	body, err := renderTemplate("hub", struct {
 		Entries []hubEntry
 		Version string
 	}{entries, version})
 	if err != nil {
-		return err
+		return 0, err
 	}
 	html, err := documentHTML("Session Reports", "index.html", body)
 	if err != nil {
-		return err
+		return 0, err
 	}
-	return replaceFile(filepath.Join(root, "index.html"), html)
+	return len(entries), replaceFile(filepath.Join(root, "index.html"), html)
 }
