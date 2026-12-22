@@ -44,6 +44,7 @@ jobs:
             compiler: aarch64
             compiler_sha256: 312593669435bd0bfc1a43ac3fba23c8b27e0610bade88b2738e5a01702a99ba
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
     defaults:
       run:
         shell: bash
