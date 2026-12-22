@@ -32,7 +32,9 @@ Windows PowerShell
 irm https://raw.githubusercontent.com/Flanor-Studio/show-me/main/install.ps1 | iex
 ```
 
-Ask your agent to “use the show-me skill to review this session.” Run `showme browse` to reopen saved reports or `showme update` to upgrade.
+Ask your agent to “use the show-me skill to review this session.” Run `showme browse` to reopen saved reports. Run `showme update` to upgrade the CLI and refresh the Show Me skills already installed for your user.
+
+Use the [Show Me writing guidance](skills/show-me/SKILL.md#writing-for-fast-scanning) to keep text brief and choose the clearest format for each finding.
 
 ## Tab completion
 

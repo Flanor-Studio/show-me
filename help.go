@@ -201,7 +201,7 @@ var helpCommands = []helpCommand{
 		usage: []string{"schema"},
 	},
 	{
-		name: "update", group: "Utilities", description: "Install the latest stable GitHub release",
+		name: "update", group: "Utilities", description: "Update the CLI and installed user-level skills",
 		usage: []string{"update"},
 	},
 	{

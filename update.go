@@ -35,7 +35,7 @@ func updateCommand(current string) error {
 	if err != nil {
 		return err
 	}
-	const repo = "Fl4nor/show-me"
+	const repo = "Flanor-Studio/show-me"
 	client := &http.Client{Timeout: 2 * time.Minute}
 	sp := ui.StartSpinner("Checking for latest showme release…")
 	message, err := updateReleaseWithProgress(client, "https://api.github.com/repos/"+repo+"/releases/latest",
@@ -47,6 +47,16 @@ func updateCommand(current string) error {
 	sp.Done(message, "")
 	if !ui.showLogs() {
 		fmt.Fprintln(ui.out, message)
+	}
+	// Run the executable on disk so the skills come from the installed release.
+	argv := []string{"__refresh-skills"}
+	if ui.quiet {
+		argv = append(argv, "--quiet")
+	}
+	refresh := exec.Command(path, argv...)
+	refresh.Stderr = ui.errOut
+	if err := refresh.Run(); err != nil {
+		return fmt.Errorf("could not refresh all installed show-me skills: %w", err)
 	}
 	return nil
 }

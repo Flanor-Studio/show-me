@@ -312,6 +312,46 @@ func installSkillForTargets(cwd string, targets []string, a args) error {
 }
 
 func writeEmbeddedSkill(base string) (int, error) {
+	return writeSkillFiles(base, nil)
+}
+
+func refreshInstalledSkills() error {
+	var failures []error
+	for _, agent := range supportedAgents {
+		dir, err := agent.skillDir("", false)
+		if err != nil {
+			return err
+		}
+		info, err := os.Stat(filepath.Join(dir, "SKILL.md"))
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", agent.label, err))
+			continue
+		}
+		if !info.Mode().IsRegular() {
+			continue
+		}
+		var backup string
+		err = locked(filepath.Join(dir, ".showme-update.lock"), func() error {
+			count, err := writeSkillFiles(dir, &backup)
+			if err == nil && count > 0 {
+				ui.Success("Refreshed show-me skill for "+agent.label, ui.FileLink(dir, true), 0)
+			}
+			return err
+		})
+		if backup != "" {
+			ui.Info("Previous skill files saved to", ui.FileLink(backup, true))
+		}
+		if err != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", agent.label, err))
+		}
+	}
+	return errors.Join(failures...)
+}
+
+func writeSkillFiles(base string, backup *string) (int, error) {
 	count := 0
 	err := fs.WalkDir(cliFiles, skillRoot, func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -321,11 +361,43 @@ func writeEmbeddedSkill(base string) (int, error) {
 		if err != nil {
 			return err
 		}
-		target := filepath.Join(base, filepath.FromSlash(strings.TrimPrefix(name, skillRoot+"/")))
+		rel := filepath.FromSlash(strings.TrimPrefix(name, skillRoot+"/"))
+		target := filepath.Join(base, rel)
+		if backup != nil {
+			old, err := os.ReadFile(target)
+			switch {
+			case err == nil:
+				if bytes.Equal(old, content) {
+					return nil
+				}
+				if *backup == "" {
+					backupRoot := filepath.Join(filepath.Dir(filepath.Dir(base)), ".showme-backups")
+					if err := os.MkdirAll(backupRoot, 0700); err != nil {
+						return err
+					}
+					*backup, err = os.MkdirTemp(backupRoot, "show-me-")
+					if err != nil {
+						return err
+					}
+				}
+				saved := filepath.Join(*backup, rel)
+				if err := os.MkdirAll(filepath.Dir(saved), 0700); err != nil {
+					return err
+				}
+				if err := os.WriteFile(saved, old, 0600); err != nil {
+					return err
+				}
+			case !errors.Is(err, os.ErrNotExist):
+				return err
+			}
+		}
 		if err := os.MkdirAll(filepath.Dir(target), 0755); err != nil {
 			return err
 		}
 		count++
+		if backup != nil {
+			return replaceFile(target, content)
+		}
 		return os.WriteFile(target, content, 0644)
 	})
 	return count, err

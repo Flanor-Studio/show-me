@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2
+
+- Refresh existing user-level Show Me skills for every supported agent when running `showme update`, even when the CLI is current. Back up any bundled files that are replaced.
+- Tell agents to keep plain text short and choose how to present evidence based on what the reader needs to understand.
+
 ## 0.8.1
 
 - Set up Tab completion during shell-script installs for Bash, Fish, and Zsh. Existing installs can enable completion with `showme completion --install`.

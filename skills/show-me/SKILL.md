@@ -6,7 +6,11 @@ compatibility: Requires the showme CLI on PATH for collected evidence.
 
 # Show Me
 
+Run `showme update` to update the CLI and refresh existing user-level Show Me skills for all supported agents, even when the CLI is already current. Look in the agent's `.showme-backups` directory for previous copies of replaced files.
+
 ## Writing for fast scanning
+
+Before presenting any text or data, decide what the reader needs to understand, compare, or act on. Choose the simplest format that makes that clear. When plain text is enough, use short, direct sentences and everyday words. Keep the context needed to understand the point.
 
 Structure every report in layers: **5-second answer → visual proof → collapsed detail**.
 

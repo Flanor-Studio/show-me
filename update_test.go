@@ -116,3 +116,56 @@ func updateTestArchive(t *testing.T, name string, binary []byte) []byte {
 	}
 	return archive.Bytes()
 }
+
+func TestRefreshInstalledSkills(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+
+	want, err := cliFiles.ReadFile(skillRoot + "/SKILL.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, agent := range supportedAgents[:len(supportedAgents)-1] {
+		dir, err := agent.skillDir("", false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "SKILL.md"), []byte("local notes"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for range 2 {
+		if err := run([]string{"__refresh-skills", "--quiet"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, agent := range supportedAgents {
+		dir, err := agent.skillDir("", false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if i == len(supportedAgents)-1 {
+			if _, err := os.Stat(dir); !os.IsNotExist(err) {
+				t.Fatalf("%s: missing skill directory was created: %v", agent.id, err)
+			}
+			continue
+		}
+		content, err := os.ReadFile(filepath.Join(dir, "SKILL.md"))
+		if err != nil || !bytes.Equal(content, want) {
+			t.Fatalf("%s: expected the bundled skill, got %v", agent.id, err)
+		}
+		backups, err := os.ReadDir(filepath.Join(home, agent.globalRel, ".showme-backups"))
+		if err != nil || len(backups) != 1 {
+			t.Fatalf("%s: expected one backup after two refreshes, got %v (%v)", agent.id, backups, err)
+		}
+		old, err := os.ReadFile(filepath.Join(home, agent.globalRel, ".showme-backups", backups[0].Name(), "SKILL.md"))
+		if err != nil || string(old) != "local notes" {
+			t.Fatalf("%s: expected local notes in backup, got %v", agent.id, err)
+		}
+	}
+}

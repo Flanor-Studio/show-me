@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-var version = "0.8.1"
+var version = "0.8.2"
 
 //go:embed internal/manifest/sections/*.txt skills/show-me
 var cliFiles embed.FS
@@ -202,6 +202,8 @@ func run(rawArgv []string) error {
 		}
 	}
 	switch command {
+	case "__refresh-skills":
+		return refreshInstalledSkills()
 	case "version", "--version", "-V":
 		a, err := flags(rest, false, "json", "", map[rune]string{'j': "json"})
 		if err != nil {
