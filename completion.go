@@ -105,12 +105,17 @@ func completionInstallPath(shell string) (string, string, error) {
 	}
 	switch shell {
 	case "bash":
-		dataHome := os.Getenv("XDG_DATA_HOME")
-		if dataHome == "" {
-			dataHome = filepath.Join(home, ".local", "share")
+		dirs := os.Getenv("BASH_COMPLETION_USER_DIR")
+		dir, _, _ := strings.Cut(dirs, string(os.PathListSeparator))
+		if dir == "" {
+			dataHome := os.Getenv("XDG_DATA_HOME")
+			if dataHome == "" {
+				dataHome = filepath.Join(home, ".local", "share")
+			}
+			dir = filepath.Join(dataHome, "bash-completion")
 		}
-		target := filepath.Join(dataHome, "bash-completion", "completions", "showme")
-		return target, "Restart bash or run: source " + target, nil
+		target := filepath.Join(dir, "completions", "showme")
+		return target, `Requires bash-completion for automatic loading. For this session: eval "$(showme completion bash)"`, nil
 	case "zsh":
 		target := filepath.Join(home, ".zfunc", "_showme")
 		hint := "Ensure ~/.zfunc is in fpath in ~/.zshrc: fpath=(~/.zfunc $fpath) && autoload -Uz compinit && compinit"
@@ -520,16 +525,16 @@ const bashCompletionScript = `# bash completion for showme -*- shell-script -*-
 
 __showme_complete() {
     local cur prev words cword
+    COMPREPLY=()
     if declare -F _init_completion >/dev/null 2>&1; then
         _init_completion -n =: || return
     else
-        COMPREPLY=()
         cur="${COMP_WORDS[COMP_CWORD]}"
         words=("${COMP_WORDS[@]}")
         cword=$COMP_CWORD
     fi
 
-    local args=("${words[@]:1:cword}")
+    local args=("${words[@]:1:cword-1}" "$cur")
     local out directive=0
     out="$(showme __complete "${args[@]}" 2>/dev/null)" || return
 
@@ -539,15 +544,16 @@ __showme_complete() {
     done <<< "$out"
 
     if (( ${#lines[@]} > 0 )); then
-        local last="${lines[-1]}"
+        local last="${lines[${#lines[@]}-1]}"
         if [[ "$last" == :* ]]; then
             directive="${last#:}"
-            unset 'lines[-1]'
+            unset 'lines[${#lines[@]}-1]'
         fi
     fi
 
     if (( directive & 16 )); then
-        COMPREPLY=( $(compgen -d -- "$cur") )
+        compopt -o filenames 2>/dev/null
+        while IFS= read -r line; do COMPREPLY+=("$line"); done < <(compgen -d -- "$cur")
         return
     fi
 
@@ -558,7 +564,9 @@ __showme_complete() {
             ext="${ext%%$'\t'*}"
             [[ -n "$ext" ]] && ext_pattern+="*.${ext}|"
         done
-        local dirs=( $(compgen -d -- "$cur") )
+        compopt -o filenames 2>/dev/null
+        local dirs=()
+        while IFS= read -r line; do dirs+=("$line"); done < <(compgen -d -- "$cur")
         local files=()
         if [[ -n "$ext_pattern" ]]; then
             local f
@@ -576,21 +584,18 @@ __showme_complete() {
         return
     fi
 
-    local candidates=()
     local item
     for item in "${lines[@]}"; do
         item="${item%%$'\t'*}"
-        [[ -n "$item" ]] && candidates+=("$item")
+        [[ -n "$item" ]] && COMPREPLY+=("$item")
     done
 
-    if (( ${#candidates[@]} > 0 )); then
-        COMPREPLY=( $(compgen -W "${candidates[*]}" -- "$cur") )
-    elif (( !(directive & 4) )); then
-        COMPREPLY=( $(compgen -f -- "$cur") )
+    if (( ${#COMPREPLY[@]} == 0 && !(directive & 4) )); then
+        compopt -o default 2>/dev/null
     fi
 }
 
-complete -o default -F __showme_complete showme
+complete -F __showme_complete showme
 `
 
 const zshCompletionScript = `#compdef showme
@@ -676,12 +681,12 @@ function __showme_complete
         set lines $lines[1..-2]
     end
 
-    if test (math "bitand($directive, 16)") -ne 0
+    if test "$directive" -eq 16
         __fish_complete_directories "$cur"
         return
     end
 
-    if test (math "bitand($directive, 8)") -ne 0
+    if test "$directive" -eq 8
         set -l exts
         for line in $lines
             set -l ext (string split -m1 \t -- $line)[1]
@@ -703,7 +708,7 @@ function __showme_complete
 
     if test (count $lines) -gt 0
         printf '%s\n' $lines
-    else if test (math "bitand($directive, 4)") -eq 0
+    else if test "$directive" -eq 0
         __fish_complete_path "$cur"
     end
 end

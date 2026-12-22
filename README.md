@@ -34,4 +34,17 @@ irm https://raw.githubusercontent.com/Flanor-Studio/show-me/main/install.ps1 | i
 
 Ask your agent to “use the show-me skill to review this session.” Run `showme browse` to reopen saved reports or `showme update` to upgrade.
 
+## Tab completion
+
+The shell installer sets up completion for Bash, Fish, and Zsh. For an existing installation, run `showme completion --install` and open a new terminal. Bash discovers the installed script when `bash-completion` is enabled. For Zsh, add `fpath=(~/.zfunc $fpath)` to `~/.zshrc` before `compinit`.
+
+Run the command for your shell to enable completion in your current session. You can also add it to your shell startup file.
+
+| Shell | Command |
+| --- | --- |
+| Bash | `eval "$(showme completion bash)"` |
+| Zsh (after `compinit`) | `eval "$(showme completion zsh)"` |
+| Fish | `showme completion fish \| source` |
+| PowerShell (`$PROFILE`) | `showme completion powershell \| Out-String \| Invoke-Expression` |
+
 [Changelog](CHANGELOG.md) · [MIT License](LICENSE)

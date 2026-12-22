@@ -44,7 +44,11 @@ case "$url" in
 esac
 cp "$TEST_FIXTURE/$version/${"$"}{url##*/}" "$4"
 `, { mode: 0o755 });
-  const env = { PATH: bin, HOME: join(cwd, "empty home"), SHOWME_INSTALL_DIR: installation, TEST_FIXTURE: fixture };
+  const completionDir = join(cwd, "user completions");
+  const env = {
+    PATH: bin, HOME: join(cwd, "empty home"), SHOWME_INSTALL_DIR: installation, TEST_FIXTURE: fixture,
+    SHELL: "/bin/bash", BASH_COMPLETION_USER_DIR: completionDir,
+  };
   const install = ["sh", installer];
   fixtureRelease("latest", asset, archive);
   fixtureRelease("v0.3.0-rc.1", asset, archive);
@@ -52,6 +56,15 @@ cp "$TEST_FIXTURE/$version/${"$"}{url##*/}" "$4"
   const showme = join(installation, "showme");
   const version = checked(cwd, [showme, "--version"], env);
   assert.match(version, /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/);
+  const completion = join(completionDir, "completions", "showme");
+  assert.match(readFileSync(completion, "utf8"), /complete -F __showme_complete showme/);
+  assert.equal(checked(cwd, [Bun.which("bash")!, "-c", `
+    source "$1"
+    COMP_WORDS=(showme upd)
+    COMP_CWORD=1
+    __showme_complete
+    printf '%s\n' "${"$"}{COMPREPLY[@]}"
+  `, "bash", completion], { ...env, PATH: `${installation}:${bin}` }), "update");
 
   entry(reports, "index.html", "old report");
   entry(skill, "SKILL.md", "installed skill");

@@ -16,7 +16,7 @@ import (
 	"time"
 )
 
-var version = "0.8.0"
+var version = "0.8.1"
 
 //go:embed internal/manifest/sections/*.txt skills/show-me
 var cliFiles embed.FS

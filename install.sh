@@ -126,6 +126,14 @@ fi
 INSTALLED="${INSTALL_DIR}/${BIN_NAME}"
 INSTALLED_VERSION="$("$INSTALLED" --version)"
 echo "Installed showme ${INSTALLED_VERSION} to ${INSTALLED}"
+USER_SHELL="${SHELL:-}"
+case "${USER_SHELL##*/}" in
+  bash|fish|zsh)
+    if ! "$INSTALLED" completion "${USER_SHELL##*/}" --install; then
+      echo "To set up Tab completion, see 'showme help completion'." >&2
+    fi
+    ;;
+esac
 HAS_SKILL=false
 for SKILLS_DIR in .agents .claude .config/opencode .gemini/config .cursor .gemini .copilot; do
   SKILL_DIR="$HOME/$SKILLS_DIR/skills/show-me"

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- Set up Tab completion during shell-script installs for Bash, Fish, and Zsh. Existing installs can enable completion with `showme completion --install`.
+- Honor Bash's user completion directory and preserve paths with spaces in Bash completion.
+
 ## 0.8.0
 
 - Added dynamic shell tab completion for bash, zsh, fish, and PowerShell via `showme completion [shell] [--install]` and `showme __complete` (completing commands, flags, git refs, skill agents, manifest sections, report paths, and file types).
